@@ -1,0 +1,92 @@
+{
+  "DSF": {
+    "messages": [
+      {
+        "username": "asda",
+        "text": "asdas"
+      },
+      {
+        "username": "asda",
+        "text": "dasda"
+      },
+      {
+        "username": "asda",
+        "text": "sdas"
+      },
+      {
+        "username": "asda",
+        "text": "da"
+      }
+    ],
+    "users": [
+      "asd",
+      "asda"
+    ]
+  },
+  "0W1NZ": {
+    "messages": [
+      {
+        "username": "assad",
+        "text": "asda"
+      },
+      {
+        "username": "assad",
+        "text": "asd"
+      },
+      {
+        "username": "assad",
+        "text": "asdasd"
+      },
+      {
+        "username": "assad",
+        "text": "asd"
+      }
+    ],
+    "users": [
+      "assad",
+      "asd"
+    ]
+  },
+  "UMA8I": {
+    "messages": [
+      {
+        "username": "asdas",
+        "text": "asd"
+      },
+      {
+        "username": "asdas",
+        "text": "asd"
+      },
+      {
+        "username": "asdas",
+        "text": "asd"
+      },
+      {
+        "username": "asdas",
+        "text": "a"
+      }
+    ],
+    "users": [
+      "asdas"
+    ]
+  },
+  "VYLEU": {
+    "messages": [],
+    "users": [
+      "sad"
+    ]
+  },
+  "SNDKW": {
+    "messages": [
+      {
+        "username": "asd",
+        "text": "asdasd",
+        "ts": 1756564196389
+      }
+    ],
+    "users": [
+      "asd",
+      "adw"
+    ]
+  }
+}

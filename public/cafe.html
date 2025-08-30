@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Exotic Ground Café</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:#000;color:#fff;overflow:hidden}
+    body{
+      background: url("cabin.jpeg") center/cover no-repeat;display:flex;align-items:center;justify-content:center;z-index:1; background-size: cover;
+    }
+    .card{width:min(920px,94vw);padding:18px;border-radius:14px;background:rgba(0,0,0,0.52);box-shadow:0 20px 60px rgba(0,0,0,0.6);z-index:20}
+    .header{display:flex;justify-content:space-between;align-items:center}
+    .chat{margin-top:12px;height:54vh;max-height:64vh;overflow:auto;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:8px}
+    .note{padding:10px;border-radius:10px;max-width:70%;background:#fff3a7;color:#111;box-shadow:4px 6px 12px rgba(0,0,0,0.38)}
+    .note.me{background:#ffd9b3;margin-left:auto}
+    .controls{display:flex;gap:8px;margin-top:12px}
+    input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12)}
+    button{padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ff8a65,#ffab91);color:#111}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.14);color:#fff}
+    .credits{font-size:12px;margin-top:8px;opacity:0.9}
+
+    /* fade overlay - starts opaque and fades out on load */
+    .fade-overlay{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity 900ms ease;z-index:999}
+
+/* lantern glows */
+.lantern {
+  position: fixed;
+  width: 900px; height: 900px;
+  border-radius: 150%;
+  background: radial-gradient(circle,
+              rgba(255,220,150,0.65) 0%,
+              rgba(255,160,80,0.35) 40%,
+              transparent 100%);
+  mix-blend-mode: screen;   /* this makes it glow OVER the background */
+  pointer-events: none;
+  z-index: 2; /* above body background, below chat card */
+  animation: flicker 4s infinite alternate ease-in-out;
+}
+
+.lantern.top-left    { top: -450px; left: -450px; }
+.lantern.top-right   { top: -450px; right: -450px; }
+.lantern.bottom-left { bottom: -450px; left: -450px; }
+.lantern.bottom-right{ bottom: -450px; right: -450px; }
+
+@keyframes flicker {
+  0%   { opacity: .15; transform: scale(1); }
+  50%  { opacity: .35; transform: scale(1.07); }
+  100% { opacity: .25; transform: scale(.95); }
+}
+
+.card {
+  width:min(920px,94vw);
+  padding:18px;
+  border-radius:14px;
+  background:rgba(0,0,0,0.52);
+  box-shadow:0 20px 60px rgba(0,0,0,0.6);
+  z-index: 10; /* this floats above the lantern glow */
+}
+  </style>
+</head>
+<body>
+  <!-- lantern glows -->
+  <div class="lantern top-left"></div>
+  <div class="lantern top-right"></div>
+  <div class="lantern bottom-left"></div>
+  <div class="lantern bottom-right"></div>
+
+  <div class="card" id="card">
+    <div class="header">
+      <div><strong>☕ Exotic Ground Café</strong></div>
+      <div>Room: <span id="roomCodeEl">—</span></div>
+    </div>
+
+    <div id="userList" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+    <div id="chatArea" class="chat" aria-live="polite"></div>
+
+    <div class="controls">
+      <input id="msgInput" placeholder="Write a note..." autocomplete="off" />
+      <button id="sendBtn">Send</button>
+      <button id="homeBtn" class="btn-ghost">🏡 Back</button>
+    </div>
+
+    <div class="credits">Background: Unsplash</div>
+  </div>
+
+  <div class="fade-overlay" id="fadeOverlay"></div>
+
+<script>
+(() => {
+  const socket = io();
+  console.log("cafe: loaded");
+
+  // parse query params
+  function qp(){const r={};location.search.slice(1).split('&').forEach(kv=>{if(!kv) return;const idx=kv.indexOf('='); if(idx<0) r[kv]=true; else r[decodeURIComponent(kv.slice(0,idx))]=decodeURIComponent(kv.slice(idx+1));}); return r;}
+  const params = qp();
+  const username = params.username || prompt("Enter your name");
+  const room = params.room || params.roomCode;
+  const roomCodeEl = document.getElementById('roomCodeEl');
+  const chatArea = document.getElementById('chatArea');
+  const msgInput = document.getElementById('msgInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const homeBtn = document.getElementById('homeBtn');
+  const userList = document.getElementById('userList');
+  const fade = document.getElementById('fadeOverlay');
+
+  // fade-in: overlay starts opaque -> remove it smoothly
+  window.addEventListener('load', () => {
+    // give a tiny delay for load feel
+    setTimeout(()=> { fade.style.opacity = '0'; }, 80);
+  });
+
+  if (!username || !room) {
+    alert("Missing username or room in query. Go back to home.");
+  } else {
+    socket.emit('joinRoom', { username, roomCode: room });
+  }
+
+  socket.on('roomJoined', ({ roomCode, messages }) => {
+    console.log("Joined", roomCode);
+    roomCodeEl.textContent = roomCode;
+    chatArea.innerHTML = '';
+    (messages || []).forEach(m => addNote(m.username, m.text));
+    // store previous rooms locally
+    try {
+      const arr = JSON.parse(localStorage.getItem('cozy_prev_rooms') || '[]');
+      if (!arr.includes(roomCode)) { arr.unshift(roomCode); arr.splice(12); localStorage.setItem('cozy_prev_rooms', JSON.stringify(arr)); }
+    } catch (e) {}
+  });
+
+  socket.on('receiveMessage', (m) => addNote(m.username, m.text));
+  socket.on('roomUsers', (list) => {
+    userList.innerHTML = '';
+    (list || []).forEach(u => {
+      const chip = document.createElement('div'); chip.textContent = u;
+      chip.style.padding = '6px 10px'; chip.style.background = 'rgba(255,255,255,0.08)'; chip.style.borderRadius = '999px'; chip.style.fontSize = '13px';
+      userList.appendChild(chip);
+    });
+  });
+
+  function addNote(user, text) {
+    const d = document.createElement('div');
+    d.className = 'note' + (user === username ? ' me' : '');
+    d.innerHTML = `<div style="font-size:12px;opacity:.75;margin-bottom:6px">${user}</div><div>${text}</div>`;
+    // a little random tilt
+    const tilt = (Math.random() * 6 - 3).toFixed(2);
+    d.style.transform = `rotate(${tilt}deg)`;
+    chatArea.appendChild(d);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  sendBtn.onclick = () => {
+    const t = (msgInput.value || '').trim();
+    if (!t) return;
+    socket.emit('sendMessage', { roomCode: room, username, message: t });
+    msgInput.value = '';
+  };
+  msgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendBtn.click(); });
+
+  homeBtn.onclick = () => {
+    fade.style.opacity = '1';
+    setTimeout(() => { window.location.href = 'index.html'; }, 900);
+  };
+})();
+</script>
+</body>
+</html>
