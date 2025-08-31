@@ -47,10 +47,41 @@
       background: rgba(255,255,180,0.95);
       box-shadow: 0 0 8px 4px rgba(255,255,180,0.8);
     }
+    /* Sound toggle button */
+#soundToggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  transition: all 0.3s ease;
+  z-index: 10000;
+}
+#soundToggle.on {
+  color: #ffe066;
+  box-shadow: 0 0 15px #ffe066, 0 0 30px #ffcc33;
+  background: rgba(255,255,255,0.15);
+}
+#soundToggle.off {
+  color: #bbb;
+  opacity: 0.7;
+}
   </style>
 </head>
 <body>
   <div id="fireflies"></div>
+  <button id="soundToggle" class="off">🔔</button>
+<audio id="bgSound" loop preload="auto">
+  <source src="crickets.mp3" type="audio/mpeg" />
+</audio>
 
   <div class="center">
     <div class="panel">
@@ -74,12 +105,11 @@
   <div class="fade-overlay" id="fadeOverlay"></div>
 
 <script>
-/* index.js inline: fireflies + room interactions */
 (() => {
   const socket = io();
-  console.log("index: loaded");
+  let username = "";
+  let roomCode = "";
 
-  // UI nodes
   const nameInput = document.getElementById('nameInput');
   const roomInput = document.getElementById('roomInput');
   const hostBtn = document.getElementById('hostBtn');
@@ -87,134 +117,148 @@
   const homeErr = document.getElementById('homeErr');
   const prevRoomsEl = document.getElementById('prevRooms');
   const fade = document.getElementById('fadeOverlay');
+  // -------------------------
+  // Background sound toggle
+  // -------------------------
+  const soundBtn = document.getElementById('soundToggle');
+  const bgSound = document.getElementById('bgSound');
 
-  // local prev rooms helper
-  function getLocalPrev(){ try { return JSON.parse(localStorage.getItem('cozy_prev_rooms') || '[]'); } catch(e){ return []; } }
-  function addLocalPrev(code){ const arr = getLocalPrev(); if (!arr.includes(code)) { arr.unshift(code); if (arr.length > 12) arr.length = 12; localStorage.setItem('cozy_prev_rooms', JSON.stringify(arr)); renderPrev(arr); } }
-  function renderPrev(list = getLocalPrev()) {
+  let soundOn = false;
+
+  function updateSoundUI() {
+    soundBtn.className = soundOn ? "on" : "off";
+  }
+
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    if (soundOn) {
+      bgSound.play().catch(err => console.log("Autoplay blocked:", err));
+    } else {
+      bgSound.pause();
+    }
+    updateSoundUI();
+  });
+
+  updateSoundUI();
+
+  // -------------------------
+  // Render previous rooms from server
+  // -------------------------
+  nameInput.addEventListener('input', () => {
+    username = (nameInput.value || '').trim();
+    if (username) {
+      socket.emit('getUserRooms', username);
+    } else {
+      prevRoomsEl.innerHTML = "";
+    }
+  });
+
+  socket.on('userRoomsList', (list) => {
     prevRoomsEl.innerHTML = "";
     list.forEach(code => {
       const b = document.createElement('button');
       b.className = 'btn-ghost';
       b.textContent = code;
       b.onclick = () => {
-        const name = (nameInput.value || '').trim() || prompt('Enter your username to rejoin ' + code);
+        const name = (nameInput.value || '').trim();
         if (!name) return;
         fade.classList.add('active');
         setTimeout(() => window.location.href = `cafe.html?username=${encodeURIComponent(name)}&room=${encodeURIComponent(code)}`, 900);
       };
       prevRoomsEl.appendChild(b);
     });
-  }
-  renderPrev();
+  });
 
-  // Host
+  // -------------------------
+  // Host a room
+  // -------------------------
   hostBtn.onclick = () => {
     homeErr.textContent = "";
-    const username = (nameInput.value || "").trim();
+    username = (nameInput.value || "").trim();
     if (!username) { homeErr.textContent = "Please enter a username."; return; }
     const desired = (roomInput.value || "").trim().toUpperCase();
     socket.emit('hostRoom', { username, roomCode: desired });
     socket.once('roomJoined', ({ roomCode }) => {
-      addLocalPrev(roomCode);
       fade.classList.add('active');
       setTimeout(() => window.location.href = `cafe.html?username=${encodeURIComponent(username)}&room=${encodeURIComponent(roomCode)}`, 900);
     });
   };
 
-  // Join
+  // -------------------------
+  // Join a room
+  // -------------------------
   joinBtn.onclick = () => {
     homeErr.textContent = "";
-    const username = (nameInput.value || "").trim();
+    username = (nameInput.value || "").trim();
     const code = (roomInput.value || "").trim().toUpperCase();
     if (!username || !code) { homeErr.textContent = "Please enter username and room code."; return; }
     socket.emit('joinRoom', { username, roomCode: code });
     socket.once('roomJoined', ({ roomCode }) => {
-      addLocalPrev(roomCode);
       fade.classList.add('active');
       setTimeout(() => window.location.href = `cafe.html?username=${encodeURIComponent(username)}&room=${encodeURIComponent(roomCode)}`, 900);
     });
     socket.once('errorMsg', (m) => { homeErr.textContent = m; });
   };
 
-  // -- Fireflies: glow + color-shift + avoidance + click-to-die --
+  // -------------------------
+  // Fireflies effect (unchanged)
+  // -------------------------
   const layer = document.getElementById('fireflies');
   let mouse = { x: -9999, y: -9999 };
   document.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
 
   function spawnFirefly() {
-  const el = document.createElement('div');
-  el.className = 'ffly';
-  layer.appendChild(el);
+    const el = document.createElement('div');
+    el.className = 'ffly';
+    layer.appendChild(el);
 
-  // start random edge
-  const side = Math.floor(Math.random() * 4);
-  let x, y;
-  if (side === 0) { x = -40; y = Math.random() * innerHeight; }
-  else if (side === 1) { x = innerWidth + 40; y = Math.random() * innerHeight; }
-  else if (side === 2) { x = Math.random() * innerWidth; y = -40; }
-  else { x = Math.random() * innerWidth; y = innerHeight + 40; }
+    const side = Math.floor(Math.random() * 4);
+    let x, y;
+    if (side === 0) { x = -40; y = Math.random() * innerHeight; }
+    else if (side === 1) { x = innerWidth + 40; y = Math.random() * innerHeight; }
+    else if (side === 2) { x = Math.random() * innerWidth; y = -40; }
+    else { x = Math.random() * innerWidth; y = innerHeight + 40; }
 
-  let vx = (Math.random() - 0.5) * 1.5;
-  let vy = (Math.random() - 0.5) * 1.5;
-  let life = 0, killed = false;
+    let vx = (Math.random() - 0.5) * 1.5;
+    let vy = (Math.random() - 0.5) * 1.5;
+    let life = 0, killed = false;
 
-  // click to kill
-  el.addEventListener('click', (ev) => {
-    ev.stopPropagation(); killed = true;
-    el.style.transition = 'opacity .8s ease, transform .8s ease';
-    el.style.opacity = '0'; el.style.transform += ' scale(.3)';
-    setTimeout(() => el.remove(), 800);
-  });
-
-  function step() {
-    if (killed) return;
-
-    // wander
-    vx += (Math.random() - 0.5) * 0.05;
-    vy += (Math.random() - 0.5) * 0.05;
-
-    // avoid mouse
-    const dx = x - mouse.x, dy = y - mouse.y, dist = Math.hypot(dx, dy);
-    if (dist < 120) {
-      vx += (dx / Math.max(dist, 1)) * 0.2;
-      vy += (dy / Math.max(dist, 1)) * 0.2;
-    }
-
-    // clamp speed
-    const sp = Math.hypot(vx, vy);
-    if (sp > 2) { vx = (vx / sp) * 2; vy = (vy / sp) * 2; }
-
-    x += vx; y += vy;
-
-    // wrap
-    if (x < -60) x = innerWidth + 40;
-    if (x > innerWidth + 60) x = -40;
-    if (y < -60) y = innerHeight + 40;
-    if (y > innerHeight + 60) y = -40;
-
-    // position only via transform → smooth
-    el.style.transform = `translate(${x}px,${y}px)`;
-
-    life++;
-    if (life > 3000) { // die naturally
-      killed = true;
-      el.style.transition = 'opacity .8s ease';
-      el.style.opacity = '0';
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation(); killed = true;
+      el.style.transition = 'opacity .8s ease, transform .8s ease';
+      el.style.opacity = '0'; el.style.transform += ' scale(.3)';
       setTimeout(() => el.remove(), 800);
-      return;
+    });
+
+    function step() {
+      if (killed) return;
+      vx += (Math.random() - 0.5) * 0.05;
+      vy += (Math.random() - 0.5) * 0.05;
+
+      const dx = x - mouse.x, dy = y - mouse.y, dist = Math.hypot(dx, dy);
+      if (dist < 120) { vx += (dx / Math.max(dist, 1)) * 0.2; vy += (dy / Math.max(dist, 1)) * 0.2; }
+
+      const sp = Math.hypot(vx, vy);
+      if (sp > 2) { vx = (vx / sp) * 2; vy = (vy / sp) * 2; }
+
+      x += vx; y += vy;
+
+      if (x < -60) x = innerWidth + 40;
+      if (x > innerWidth + 60) x = -40;
+      if (y < -60) y = innerHeight + 40;
+      if (y > innerHeight + 60) y = -40;
+
+      el.style.transform = `translate(${x}px,${y}px)`;
+      life++;
+      if (life > 3000) { killed = true; el.style.transition = 'opacity .8s ease'; el.style.opacity = '0'; setTimeout(() => el.remove(), 800); return; }
+      requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
-  requestAnimationFrame(step);
-}
 
-  // spawn some immediately then over time
   for (let i=0;i<10;i++) setTimeout(spawnFirefly, i*180);
   setInterval(spawnFirefly, 1800);
 
-  // debug
-  console.log("index: fireflies started");
 })();
 </script>
 </body>

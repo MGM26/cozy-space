@@ -1,92 +1,109 @@
 {
-  "DSF": {
-    "messages": [
-      {
-        "username": "asda",
-        "text": "asdas"
-      },
-      {
-        "username": "asda",
-        "text": "dasda"
-      },
-      {
-        "username": "asda",
-        "text": "sdas"
-      },
-      {
-        "username": "asda",
-        "text": "da"
-      }
-    ],
-    "users": [
-      "asd",
-      "asda"
-    ]
-  },
-  "0W1NZ": {
-    "messages": [
-      {
-        "username": "assad",
-        "text": "asda"
-      },
-      {
-        "username": "assad",
-        "text": "asd"
-      },
-      {
-        "username": "assad",
-        "text": "asdasd"
-      },
-      {
-        "username": "assad",
-        "text": "asd"
-      }
-    ],
-    "users": [
-      "assad",
-      "asd"
-    ]
-  },
-  "UMA8I": {
-    "messages": [
-      {
-        "username": "asdas",
-        "text": "asd"
-      },
-      {
-        "username": "asdas",
-        "text": "asd"
-      },
-      {
-        "username": "asdas",
-        "text": "asd"
-      },
-      {
-        "username": "asdas",
-        "text": "a"
-      }
-    ],
-    "users": [
-      "asdas"
-    ]
-  },
-  "VYLEU": {
+  "JD69X": {
+    "users": [],
     "messages": [],
-    "users": [
-      "sad"
-    ]
+    "bingo": null
   },
-  "SNDKW": {
+  "GJ5DV": {
+    "users": [],
+    "messages": [],
+    "bingo": null
+  },
+  "4V1OT": {
+    "users": [],
     "messages": [
       {
-        "username": "asd",
+        "username": "mayank",
         "text": "asdasd",
-        "ts": 1756564196389
+        "timestamp": 1756644320228
+      },
+      {
+        "username": "mayank",
+        "text": "sd",
+        "timestamp": 1756644320676
+      },
+      {
+        "username": "mayank",
+        "text": "asd",
+        "timestamp": 1756644320890
+      },
+      {
+        "username": "mayank",
+        "text": "asdas",
+        "timestamp": 1756644321114
+      },
+      {
+        "username": "mayank",
+        "text": "dasd",
+        "timestamp": 1756644321351
       }
     ],
+    "bingo": null
+  },
+  "XJBHT": {
+    "users": [],
+    "messages": [
+      {
+        "username": "mayank",
+        "text": "asdas",
+        "timestamp": 1756644491694
+      }
+    ],
+    "bingo": null
+  },
+  "BO1LE": {
     "users": [
-      "asd",
-      "adw"
-    ]
+      "mayank"
+    ],
+    "messages": [
+      {
+        "username": "mayank",
+        "text": "asdasd",
+        "timestamp": 1756644682123
+      },
+      {
+        "username": "mayank",
+        "text": "asd",
+        "timestamp": 1756644682505
+      }
+    ],
+    "bingo": {
+      "host": "mayank",
+      "gridSize": 5,
+      "players": {
+        "mayank": {
+          "grid": [],
+          "locked": false,
+          "strike": 0
+        }
+      },
+      "turnOrder": [
+        "mayank"
+      ],
+      "turnIndex": 0,
+      "started": false
+    }
+  },
+  "21S8I": {
+    "users": [
+      "asd"
+    ],
+    "messages": [],
+    "bingo": {
+      "host": "asd",
+      "gridSize": 5,
+      "players": {
+        "asd": {
+          "grid": [],
+          "locked": false,
+          "strike": 0
+        }
+      },
+      "turnOrder": [
+        "asd"
+      ],
+      "turnIndex": 0,
+      "started": false
+    }
   }
 }

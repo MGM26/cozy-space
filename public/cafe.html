@@ -1,98 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Exotic Ground Café</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <script src="/socket.io/socket.io.js"></script>
-  <style>
-    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:#000;color:#fff;overflow:hidden}
-    body{
-      background: url("cabin.jpeg") center/cover no-repeat;display:flex;align-items:center;justify-content:center;z-index:1; background-size: cover;
-    }
-    .card{width:min(920px,94vw);padding:18px;border-radius:14px;background:rgba(0,0,0,0.52);box-shadow:0 20px 60px rgba(0,0,0,0.6);z-index:20}
-    .header{display:flex;justify-content:space-between;align-items:center}
-    .chat{margin-top:12px;height:54vh;max-height:64vh;overflow:auto;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:8px}
-    .note{padding:10px;border-radius:10px;max-width:70%;background:#fff3a7;color:#111;box-shadow:4px 6px 12px rgba(0,0,0,0.38)}
-    .note.me{background:#ffd9b3;margin-left:auto}
-    .controls{display:flex;gap:8px;margin-top:12px}
-    input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12)}
-    button{padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ff8a65,#ffab91);color:#111}
-    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.14);color:#fff}
-    .credits{font-size:12px;margin-top:8px;opacity:0.9}
-
-    /* fade overlay - starts opaque and fades out on load */
-    .fade-overlay{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity 900ms ease;z-index:999}
-
-/* lantern glows */
-.lantern {
-  position: fixed;
-  width: 900px; height: 900px;
-  border-radius: 150%;
-  background: radial-gradient(circle,
-              rgba(255,220,150,0.65) 0%,
-              rgba(255,160,80,0.35) 40%,
-              transparent 100%);
-  mix-blend-mode: screen;   /* this makes it glow OVER the background */
-  pointer-events: none;
-  z-index: 2; /* above body background, below chat card */
-  animation: flicker 4s infinite alternate ease-in-out;
-}
-
-.lantern.top-left    { top: -450px; left: -450px; }
-.lantern.top-right   { top: -450px; right: -450px; }
+<meta charset="utf-8" />
+<title>Exotic Ground Café</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<script src="/socket.io/socket.io.js"></script>
+<style>
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:#000;color:#fff;overflow:hidden}
+body{background:url("cabin.jpeg") center/cover no-repeat;display:flex;align-items:center;justify-content:center;z-index:1;background-size: cover;}
+.card{width:min(920px,94vw);padding:18px;border-radius:14px;background:rgba(0,0,0,0.52);box-shadow:0 20px 60px rgba(0,0,0,0.6);z-index:20}
+.header{display:flex;justify-content:space-between;align-items:center}
+.chat{margin-top:12px;height:54vh;max-height:64vh;overflow:auto;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:8px}
+.note{padding:10px;border-radius:10px;max-width:70%;background:#fff3a7;color:#111;box-shadow:4px 6px 12px rgba(0,0,0,0.38)}
+.note.me{background:#ffd9b3;margin-left:auto}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12)}
+button{padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ff8a65,#ffab91);color:#111}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.14);color:#fff}
+.credits{font-size:12px;margin-top:8px;opacity:0.9}
+.fade-overlay{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity 900ms ease;z-index:999}
+.lantern { position: fixed; width: 900px; height: 900px; border-radius: 150%; background: radial-gradient(circle, rgba(255,220,150,0.65) 0%, rgba(255,160,80,0.35) 40%, transparent 100%); mix-blend-mode: screen; pointer-events: none; z-index: 2; animation: flicker 4s infinite alternate ease-in-out; }
+.lantern.top-left { top: -450px; left: -450px; }
+.lantern.top-right { top: -450px; right: -450px; }
 .lantern.bottom-left { bottom: -450px; left: -450px; }
-.lantern.bottom-right{ bottom: -450px; right: -450px; }
-
-@keyframes flicker {
-  0%   { opacity: .15; transform: scale(1); }
-  50%  { opacity: .35; transform: scale(1.07); }
-  100% { opacity: .25; transform: scale(.95); }
+.lantern.bottom-right { bottom: -450px; right: -450px; }
+@keyframes flicker { 0% { opacity: .15; transform: scale(1); } 50% { opacity: .35; transform: scale(1.07); } 100% { opacity: .25; transform: scale(.95); } }
+.card { width:min(920px,94vw); padding:18px; border-radius:14px; background:rgba(0,0,0,0.52); box-shadow:0 20px 60px rgba(0,0,0,0.6); z-index: 10; }
+#bingoBtn { position:absolute;top:20px;right:20px;padding:10px 14px;border-radius:12px;background:#ffab91;color:#111;font-weight:bold;z-index:30;cursor:pointer;}
+#bingoInvite{position:absolute;top:70px;right:20px;padding:8px 12px;border-radius:10px;background:#ffd9b3;color:#111;cursor:pointer;z-index:30;display:none;}
+#userListTop{position:absolute;top:20px;left:20px;display:flex;gap:6px;flex-wrap:wrap;z-index:25;}
+.userChip{padding:4px 8px;background:rgba(255,255,255,0.08);border-radius:999px;font-size:12px;}
+.system-msg { font-style:italic; opacity:0.9; color:#ffd9b3; padding:6px; border-radius:8px; background: rgba(255,255,255,0.02); }
+/* Record player sound toggle */
+.sound-btn {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  width: 100px;
+  height: 100px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  opacity: 0.6;
+  transition: transform 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
 }
-
-.card {
-  width:min(920px,94vw);
-  padding:18px;
-  border-radius:14px;
-  background:rgba(0,0,0,0.52);
-  box-shadow:0 20px 60px rgba(0,0,0,0.6);
-  z-index: 10; /* this floats above the lantern glow */
+.sound-btn svg {
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+  filter: drop-shadow(0 0 4px rgba(0,0,0,0.6));
 }
-  </style>
+.sound-btn.on {
+  opacity: 1;
+  transform: scale(1.15) rotate(5deg);
+  filter: drop-shadow(0 0 8px rgba(255,200,120,0.9));
+}
+.sound-btn.on svg {
+  fill: #ffcc80;
+}
+</style>
 </head>
 <body>
-  <!-- lantern glows -->
-  <div class="lantern top-left"></div>
-  <div class="lantern top-right"></div>
-  <div class="lantern bottom-left"></div>
-  <div class="lantern bottom-right"></div>
+<div class="lantern top-left"></div>
+<div class="lantern top-right"></div>
+<div class="lantern bottom-left"></div>
+<div class="lantern bottom-right"></div>
+<button id="soundToggle" class="sound-btn" aria-label="Toggle sound">
+  <svg height="200px" width="200px" version="1.1" id="_x32_" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-51.2 -51.2 614.40 614.40" xml:space="preserve" fill="#b07a1c" stroke="#b07a1c" stroke-width="15.36"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="43.007999999999996"> <style type="text/css"> .st0{fill:#bdb814;} </style> <g> <path class="st0" d="M340.069,305.971c1.956,4.242,0.104,9.256-4.138,11.216l-38.903,17.949c-4.239,1.96-9.264,0.113-11.216-4.129 l-11.666-25.269c-1.956-4.235-0.104-9.264,4.138-11.216l38.903-17.957c4.238-1.945,9.264-0.096,11.216,4.137l1.14,2.467 l48.709-22.512c0.82-0.37,1.64-0.756,2.459-1.189c1.27-8.059,1.94-16.343,1.94-24.763c0-88.58-71.804-160.305-160.309-160.305 c-88.58,0-160.312,71.724-160.312,160.305c0,88.508,71.732,160.305,160.312,160.305c70.013,0,129.589-44.945,151.358-107.582 L338.92,303.48L340.069,305.971z M222.315,300.451c-36.324,0-65.766-29.438-65.766-65.763c0-36.332,29.442-65.778,65.766-65.778 c36.324,0,65.767,29.446,65.767,65.778C288.082,271.013,258.64,300.451,222.315,300.451z"></path> <path class="st0" d="M222.315,205.764c-15.964,0-28.9,12.951-28.9,28.908c0,15.981,12.936,28.908,28.9,28.908 c15.965,0,28.9-12.928,28.9-28.908C251.215,218.716,238.28,205.764,222.315,205.764z"></path> <path class="st0" d="M390.578,167.826h16.158c0,24.971,0,48.392,0,48.392c0,18.19-10.068,34.821-26.024,43.25 c-1.491,9.608-3.8,19.009-7.01,27.96l13.944-6.42c25.281-11.626,41.458-36.983,41.458-64.79c0,0,0-23.421,0-48.392h16.378v-67.105 h-54.904V167.826z"></path> <path class="st0" d="M450.359,0.008L61.641,0C27.603,0.016,0.012,27.583,0.004,61.641v388.71 c0.012,34.05,27.587,61.641,61.637,61.641L450.359,512c34.05-0.008,61.624-27.599,61.637-61.649V61.641 C511.988,27.583,484.401,0.016,450.359,0.008z M482.172,450.351c-0.008,8.838-3.539,16.696-9.32,22.497 c-5.805,5.785-13.663,9.32-22.492,9.328l-388.718-0.008c-8.825,0-16.688-3.535-22.493-9.32c-5.78-5.801-9.312-13.659-9.32-22.497 V61.641c0.008-8.838,3.54-16.696,9.317-22.496c5.804-5.785,13.662-9.304,22.496-9.321l388.718,0.008 c8.834,0.008,16.692,3.527,22.497,9.312c5.776,5.8,9.308,13.658,9.316,22.496V450.351z"></path> <path class="st0" d="M331.432,405.132c-13.895,0-25.164,11.265-25.164,25.164c0,13.892,11.269,25.164,25.164,25.164 c13.9,0,25.164-11.272,25.164-25.164C356.596,416.398,345.332,405.132,331.432,405.132z"></path> <path class="st0" d="M415.316,405.132c-13.895,0-25.164,11.265-25.164,25.164c0,13.892,11.269,25.164,25.164,25.164 c13.896,0,25.164-11.272,25.164-25.164C440.48,416.398,429.212,405.132,415.316,405.132z"></path> </g> </g><g id="SVGRepo_iconCarrier"> <style type="text/css"> .st0{fill:#bdb814;} </style> <g> <path class="st0" d="M340.069,305.971c1.956,4.242,0.104,9.256-4.138,11.216l-38.903,17.949c-4.239,1.96-9.264,0.113-11.216-4.129 l-11.666-25.269c-1.956-4.235-0.104-9.264,4.138-11.216l38.903-17.957c4.238-1.945,9.264-0.096,11.216,4.137l1.14,2.467 l48.709-22.512c0.82-0.37,1.64-0.756,2.459-1.189c1.27-8.059,1.94-16.343,1.94-24.763c0-88.58-71.804-160.305-160.309-160.305 c-88.58,0-160.312,71.724-160.312,160.305c0,88.508,71.732,160.305,160.312,160.305c70.013,0,129.589-44.945,151.358-107.582 L338.92,303.48L340.069,305.971z M222.315,300.451c-36.324,0-65.766-29.438-65.766-65.763c0-36.332,29.442-65.778,65.766-65.778 c36.324,0,65.767,29.446,65.767,65.778C288.082,271.013,258.64,300.451,222.315,300.451z"></path> <path class="st0" d="M222.315,205.764c-15.964,0-28.9,12.951-28.9,28.908c0,15.981,12.936,28.908,28.9,28.908 c15.965,0,28.9-12.928,28.9-28.908C251.215,218.716,238.28,205.764,222.315,205.764z"></path> <path class="st0" d="M390.578,167.826h16.158c0,24.971,0,48.392,0,48.392c0,18.19-10.068,34.821-26.024,43.25 c-1.491,9.608-3.8,19.009-7.01,27.96l13.944-6.42c25.281-11.626,41.458-36.983,41.458-64.79c0,0,0-23.421,0-48.392h16.378v-67.105 h-54.904V167.826z"></path> <path class="st0" d="M450.359,0.008L61.641,0C27.603,0.016,0.012,27.583,0.004,61.641v388.71 c0.012,34.05,27.587,61.641,61.637,61.641L450.359,512c34.05-0.008,61.624-27.599,61.637-61.649V61.641 C511.988,27.583,484.401,0.016,450.359,0.008z M482.172,450.351c-0.008,8.838-3.539,16.696-9.32,22.497 c-5.805,5.785-13.663,9.32-22.492,9.328l-388.718-0.008c-8.825,0-16.688-3.535-22.493-9.32c-5.78-5.801-9.312-13.659-9.32-22.497 V61.641c0.008-8.838,3.54-16.696,9.317-22.496c5.804-5.785,13.662-9.304,22.496-9.321l388.718,0.008 c8.834,0.008,16.692,3.527,22.497,9.312c5.776,5.8,9.308,13.658,9.316,22.496V450.351z"></path> <path class="st0" d="M331.432,405.132c-13.895,0-25.164,11.265-25.164,25.164c0,13.892,11.269,25.164,25.164,25.164 c13.9,0,25.164-11.272,25.164-25.164C356.596,416.398,345.332,405.132,331.432,405.132z"></path> <path class="st0" d="M415.316,405.132c-13.895,0-25.164,11.265-25.164,25.164c0,13.892,11.269,25.164,25.164,25.164 c13.896,0,25.164-11.272,25.164-25.164C440.48,416.398,429.212,405.132,415.316,405.132z"></path> </g> </g></svg>
+</button>
+<audio id="bgSound" src="cafe.m4a" loop></audio>
+<button id="bingoBtn">Bingo 🎲</button>
+<button id="bingoInvite">Join Bingo</button>
+<div id="userListTop"></div>
 
-  <div class="card" id="card">
-    <div class="header">
-      <div><strong>☕ Exotic Ground Café</strong></div>
-      <div>Room: <span id="roomCodeEl">—</span></div>
-    </div>
-
-    <div id="userList" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
-    <div id="chatArea" class="chat" aria-live="polite"></div>
-
-    <div class="controls">
-      <input id="msgInput" placeholder="Write a note..." autocomplete="off" />
-      <button id="sendBtn">Send</button>
-      <button id="homeBtn" class="btn-ghost">🏡 Back</button>
-    </div>
-
-    <div class="credits">Background: Unsplash</div>
+<div class="card" id="card">
+  <div class="header">
+    <div><strong>☕ Exotic Ground Café</strong></div>
+    <div>Room: <span id="roomCodeEl">—</span></div>
   </div>
 
-  <div class="fade-overlay" id="fadeOverlay"></div>
+  <div id="userList" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+  <div id="chatArea" class="chat" aria-live="polite"></div>
 
+  <div class="controls">
+    <input id="msgInput" placeholder="Write a note..." autocomplete="off" />
+    <button id="sendBtn">Send</button>
+    <button id="homeBtn" class="btn-ghost">🏡 Back</button>
+  </div>
+
+  <div class="credits">Background: Unsplash</div>
+</div>
+
+<div class="fade-overlay" id="fadeOverlay"></div>
+
+<!-- placeholder overlay div (bingo.js will populate it) -->
+<div id="bingoOverlay" style="display:none;"></div>
+
+<script src="/bingo.js"></script>
 <script>
 (() => {
   const socket = io();
-  console.log("cafe: loaded");
-
-  // parse query params
   function qp(){const r={};location.search.slice(1).split('&').forEach(kv=>{if(!kv) return;const idx=kv.indexOf('='); if(idx<0) r[kv]=true; else r[decodeURIComponent(kv.slice(0,idx))]=decodeURIComponent(kv.slice(idx+1));}); return r;}
   const params = qp();
   const username = params.username || prompt("Enter your name");
@@ -102,66 +109,140 @@
   const msgInput = document.getElementById('msgInput');
   const sendBtn = document.getElementById('sendBtn');
   const homeBtn = document.getElementById('homeBtn');
-  const userList = document.getElementById('userList');
+  const userListTop = document.getElementById('userListTop');
+  const bingoBtn = document.getElementById('bingoBtn');
+  const bingoInvite = document.getElementById('bingoInvite');
   const fade = document.getElementById('fadeOverlay');
+  // --- Background Sound Toggle (Record Player) ---
+const soundToggle = document.getElementById("soundToggle");
+const bgSound = document.getElementById("bgSound");
 
-  // fade-in: overlay starts opaque -> remove it smoothly
-  window.addEventListener('load', () => {
-    // give a tiny delay for load feel
-    setTimeout(()=> { fade.style.opacity = '0'; }, 80);
-  });
+// restore preference
+if (localStorage.getItem("bgSound") === "on") {
+  soundToggle.classList.add("on");
+  bgSound.volume = 0.4;
+  bgSound.play().catch(()=>{});
+}
 
-  if (!username || !room) {
-    alert("Missing username or room in query. Go back to home.");
+soundToggle.addEventListener("click", () => {
+  if (soundToggle.classList.contains("on")) {
+    soundToggle.classList.remove("on");
+    bgSound.pause();
+    localStorage.setItem("bgSound", "off");
   } else {
-    socket.emit('joinRoom', { username, roomCode: room });
+    soundToggle.classList.add("on");
+    bgSound.volume = 0.4;
+    bgSound.play().catch(()=>{});
+    localStorage.setItem("bgSound", "on");
   }
+});
 
-  socket.on('roomJoined', ({ roomCode, messages }) => {
-    console.log("Joined", roomCode);
-    roomCodeEl.textContent = roomCode;
-    chatArea.innerHTML = '';
-    (messages || []).forEach(m => addNote(m.username, m.text));
-    // store previous rooms locally
-    try {
-      const arr = JSON.parse(localStorage.getItem('cozy_prev_rooms') || '[]');
-      if (!arr.includes(roomCode)) { arr.unshift(roomCode); arr.splice(12); localStorage.setItem('cozy_prev_rooms', JSON.stringify(arr)); }
-    } catch (e) {}
-  });
+  window.addEventListener('load', () => { setTimeout(()=> { fade.style.opacity = '0'; }, 80); });
+  if(!username || !room){ alert("Missing username or room in query."); throw new Error("Missing username or room"); }
+  socket.emit('joinRoom', { username, roomCode: room });
 
-  socket.on('receiveMessage', (m) => addNote(m.username, m.text));
+  // room users realtime
   socket.on('roomUsers', (list) => {
-    userList.innerHTML = '';
-    (list || []).forEach(u => {
-      const chip = document.createElement('div'); chip.textContent = u;
-      chip.style.padding = '6px 10px'; chip.style.background = 'rgba(255,255,255,0.08)'; chip.style.borderRadius = '999px'; chip.style.fontSize = '13px';
-      userList.appendChild(chip);
+    userListTop.innerHTML = '';
+    (Array.isArray(list) ? list : []).forEach(u => {
+      const chip = document.createElement('div'); chip.className='userChip'; chip.textContent=u;
+      userListTop.appendChild(chip);
     });
   });
 
-  function addNote(user, text) {
-    const d = document.createElement('div');
-    d.className = 'note' + (user === username ? ' me' : '');
-    d.innerHTML = `<div style="font-size:12px;opacity:.75;margin-bottom:6px">${user}</div><div>${text}</div>`;
-    // a little random tilt
-    const tilt = (Math.random() * 6 - 3).toFixed(2);
-    d.style.transform = `rotate(${tilt}deg)`;
+  // initial room joined (history)
+  socket.on('roomJoined', ({ roomCode, messages }) => {
+    roomCodeEl.textContent = roomCode;
+    chatArea.innerHTML='';
+    (messages||[]).forEach(m => {
+      if (m.username === 'System') {
+        const s = document.createElement('div'); s.className='system-msg'; s.textContent = m.text;
+        chatArea.appendChild(s);
+      } else addNote(m.username, m.text);
+    });
+    try{ const arr=JSON.parse(localStorage.getItem('cozy_prev_rooms')||'[]'); if(!arr.includes(roomCode)){arr.unshift(roomCode);arr.splice(12);localStorage.setItem('cozy_prev_rooms',JSON.stringify(arr));} } catch(e){}
+  });
+
+  // live chat receive (important fix — no refresh needed)
+  socket.on('receiveMessage', (m) => {
+    if (!m) return;
+    if (m.username === 'System') {
+      const s = document.createElement('div'); s.className='system-msg'; s.textContent = m.text;
+      chatArea.appendChild(s);
+    } else {
+      addNote(m.username, m.text);
+    }
+  });
+
+  function addNote(user,text){
+    const d=document.createElement('div');
+    d.className='note'+(user===username?' me':'');
+    d.innerHTML=`<div style="font-size:12px;opacity:.75;margin-bottom:6px">${user}</div><div>${text}</div>`;
+    const tilt=(Math.random()*6-3).toFixed(2);
+    d.style.transform=`rotate(${tilt}deg)`;
     chatArea.appendChild(d);
-    chatArea.scrollTop = chatArea.scrollHeight;
+    chatArea.scrollTop=chatArea.scrollHeight;
   }
 
-  sendBtn.onclick = () => {
-    const t = (msgInput.value || '').trim();
-    if (!t) return;
-    socket.emit('sendMessage', { roomCode: room, username, message: t });
-    msgInput.value = '';
-  };
-  msgInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendBtn.click(); });
+  sendBtn.onclick=()=>{const t=(msgInput.value||'').trim(); if(!t) return; socket.emit('sendMessage',{roomCode:room,username,message:t}); msgInput.value='';};
+  msgInput.addEventListener('keydown',e=>{if(e.key==='Enter') sendBtn.click();});
+  homeBtn.onclick=()=>{fade.style.opacity='1'; setTimeout(()=>{window.location.href='index.html';},900);};
 
-  homeBtn.onclick = () => {
-    fade.style.opacity = '1';
-    setTimeout(() => { window.location.href = 'index.html'; }, 900);
+  // Bingo invite handling — open overlay and pass the live socket
+  bingoBtn.onclick = () => {
+    openBingoOverlay({ username, room, host:true, socket });
   };
+
+  bingoInvite.onclick = () => {
+    openBingoOverlay({ username, room, host:false, socket });
+  };
+
+  // server notifies room about bingo invitation
+  socket.on('bingo:invited', ({ host, gridSize }) => {
+    if (host !== username) {
+      bingoInvite.style.display = 'block';
+    }
+    // show system message (duplicate prevention optional)
+    const s = document.createElement('div'); s.className='system-msg'; s.textContent = `${host} has started a Bingo game — click Join Bingo to participate!`;
+    chatArea.appendChild(s);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  });
+
+  // update players list in overlay if open
+  socket.on('bingo:players', (players) => {
+    const el = document.getElementById("bingoPlayersList");
+    if (el) {
+      el.innerHTML = '';
+      (Array.isArray(players) ? players : []).forEach(p => {
+        const d = document.createElement('div'); d.textContent = p; el.appendChild(d);
+      });
+    }
+  });
+
+  // route bingo chat events to overlay if open
+  socket.on('bingo:chat', ({ username: u, text }) => {
+    const area = document.getElementById('bingoChatMessages');
+    if (area) {
+      const d = document.createElement('div');
+      d.innerHTML = `<strong>${u}:</strong> ${text}`;
+      area.appendChild(d);
+      area.scrollTop = area.scrollHeight;
+    }
+  });
+
+  // number called: show in cafe chat as system line
+  socket.on('bingo:numberCalled', ({ number, calledBy, nextTurn }) => {
+    const el = document.createElement('div'); el.className='system-msg'; el.textContent = `${calledBy} called ${number}`;
+    chatArea.appendChild(el); chatArea.scrollTop = chatArea.scrollHeight;
+  });
+
+  // winner announcement
+  socket.on('bingo:winner', ({ username: winner }) => {
+    const el = document.createElement('div'); el.className='system-msg'; el.textContent = `${winner} won Bingo!`;
+    chatArea.appendChild(el); chatArea.scrollTop = chatArea.scrollHeight;
+    bingoInvite.style.display = 'none';
+  });
+
 })();
 </script>
 </body>
